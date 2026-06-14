@@ -24,27 +24,28 @@ Ask questions about courses, prerequisites, degree requirements, academic polici
 │  • POST /chat                                            │
 │  • GET  /health                                          │
 │  • GET  /sessions/{id}/history                           │
+│  • GET/POST /updates  (+ /pending, /mode)               │
 └───────────────────────┬──────────────────────────────────┘
                         │
                         ▼
-┌──────────────────────────────────────────────────────────┐
-│               LangChain AgentExecutor                    │
-│            (ReAct  •  ConversationBufferWindowMemory)    │
-│                                                          │
-│  ┌─────────────────┐  ┌──────────────┐  ┌────────────┐   │
-│  │  rag_search     │  │course_lookup │  │ faq_search │   │
-│  │  (Tool #1)      │  │  (Tool #2)   │  │ (Tool #3)  │   │
-│  └────────┬────────┘  └──────┬───────┘  └─────┬──────┘   │
-│           │                  │                 │         │
-│           ▼                  ▼                 ▼         │
-│   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐ │
-│   │   ChromaDB   │   │  SQLite DB   │   │  SQLite DB   │ │
-│   │  (chroma_db/)│   │(db/cityu.db) │   │(db/cityu.db) │ │
-│   │  cityu_docs  │   │  courses +   │   │    faqs      │ │
-│   │  collection  │   │  prereqs +   │   │              │ │
-│   └──────────────┘   │  degree_reqs │   └──────────────┘ │
-│                      └──────────────┘                    │
-└──────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                     LangChain AgentExecutor                            │
+│                (ReAct  •  ConversationBufferWindowMemory)              │
+│                                                                        │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────────┐  │
+│  │ rag_search │  │course_lookup│ │ faq_search │  │update_prerequisites│ │
+│  │  (Tool #1) │  │  (Tool #2) │  │  (Tool #3) │  │     (Tool #4)    │  │
+│  └─────┬──────┘  └─────┬──────┘  └─────┬──────┘  └─────────┬────────┘  │
+│        │               │               │                   │           │
+│        ▼               ▼               ▼                   ▼           │
+│ ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────────┐   │
+│ │  ChromaDB  │  │ SQLite DB  │  │ SQLite DB  │  │    SQLite DB     │   │
+│ │(chroma_db/)│  │(db/cityu.db)│ │(db/cityu.db)│ │  (db/cityu.db)   │   │
+│ │ cityu_docs │  │ courses +  │  │    faqs    │  │  prerequisites   │   │
+│ │ collection │  │ prereqs +  │  │            │  │   (write/infer)  │   │
+│ └────────────┘  │ degree_reqs│  └────────────┘  └──────────────────┘   │
+│                 └────────────┘                                         │
+└────────────────────────────────────────────────────────────────────────┘
                         │
                         ▼
               ┌──────────────────┐
@@ -95,7 +96,7 @@ cityu-student-assistant/
 ├── agent/
 │   ├── llm_config.py           ← Ollama / Azure switch
 │   ├── vector_store.py         ← ChromaDB + retriever
-│   ├── tools.py                ← RAG, course lookup, FAQ tools
+│   ├── tools.py                ← RAG, course lookup, FAQ, prereq-update tools
 │   ├── memory.py               ← Per-session conversation memory
 │   └── agent_executor.py       ← ReAct agent wiring
 │
